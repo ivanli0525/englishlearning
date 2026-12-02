@@ -1,0 +1,2546 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BritPath UK — 英國生活英語與 BNO ILR (B1→B2) 家庭學習 App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            uknavy: '#102A43',
+            ukroyal: '#1D4ED8',
+            ukcrimson: '#BE123C',
+            ukteal: '#0F766E',
+            warmbg: '#F8FAFC',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Smooth 3D card flip for flashcards */
+    .perspective-1200 {
+      perspective: 1200px;
+    }
+    .card-inner {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .card-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Hide scrollbars cleanly where horizontal chips are used */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+    .timer-active-ring {
+      animation: pulseSoft 2.4s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 pb-24 md:pb-10">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-900 via-blue-700 to-rose-700 text-white flex items-center justify-center font-extrabold text-sm shadow shrink-0">
+          UK
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 truncate">
+              BritPath UK 家庭英語
+            </h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+              BNO ILR B1 → B2
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 truncate">英式生活聽說 · 零基礎文法 · 每日25分鐘</p>
+        </div>
+      </div>
+
+      <!-- Active User & 25-Min Timer Quick Pill -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="headerTimerBtn"
+          onclick="switchTab('focus')"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs sm:text-sm font-bold transition shadow-xs"
+          title="開啟每日25分鐘專注計時"
+        >
+          <span>⏱️</span>
+          <span id="headerTimerDisplay">25:00</span>
+        </button>
+
+        <button
+          id="headerUserBtn"
+          onclick="openAccountModal()"
+          class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-800 transition"
+          title="切換家人帳號或登入 Gmail"
+        >
+          <span id="headerUserAvatar" class="w-7 h-7 rounded-full bg-blue-700 text-white flex items-center justify-center text-xs font-bold">
+            I
+          </span>
+          <span id="headerUserName" class="max-w-[78px] sm:max-w-[120px] truncate">Ivan</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Desktop Tab Bar -->
+    <nav class="hidden md:block border-t border-slate-100 bg-slate-50/70">
+      <div class="max-w-6xl mx-auto px-4 flex items-center gap-1 overflow-x-auto no-scrollbar">
+        <button data-tab="focus" onclick="switchTab('focus')" class="nav-tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-blue-700 whitespace-nowrap transition">
+          ⏱️ 25分學習與家人時間
+        </button>
+        <button data-tab="flashcards" onclick="switchTab('flashcards')" class="nav-tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-blue-700 whitespace-nowrap transition">
+          🃏 單字卡背誦
+        </button>
+        <button data-tab="grammar" onclick="switchTab('grammar')" class="nav-tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-blue-700 whitespace-nowrap transition">
+          📐 零基礎文法
+        </button>
+        <button data-tab="scenarios" onclick="switchTab('scenarios')" class="nav-tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-blue-700 whitespace-nowrap transition">
+          🇬🇧 英國生活 & B1/B2
+        </button>
+        <button data-tab="tutor" onclick="switchTab('tutor')" class="nav-tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-blue-700 whitespace-nowrap transition">
+          🗣️ 英式外師對話
+        </button>
+        <button data-tab="quiz" onclick="switchTab('quiz')" class="nav-tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-blue-700 whitespace-nowrap transition">
+          📝 選擇題與計分板
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Toast / Non-blocking Notification Banner -->
+  <div id="toastBanner" class="fixed top-20 right-4 z-50 max-w-sm hidden">
+    <div class="bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 border border-slate-700">
+      <span id="toastIcon">✨</span>
+      <span id="toastText">已更新</span>
+    </div>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-6">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: 25-MINUTE DAILY FOCUS & FAMILY TIME DASHBOARD                  -->
+    <!-- ===================================================================== -->
+    <section id="tab-focus" class="tab-panel space-y-6">
+      <!-- Welcome & Active Learner Card -->
+      <div class="bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900 text-white rounded-3xl p-5 sm:p-7 shadow-lg">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div class="space-y-2 max-w-xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold">
+              <span>👨‍👩‍👧 家庭每日英語打卡</span>
+              <span>•</span>
+              <span id="currentDateLabel"></span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight">
+              你好，<span id="welcomeUserName">Ivan</span>！今天一起完成 25 分鐘英國英語吧
+            </h2>
+            <p class="text-blue-100 text-sm sm:text-base leading-relaxed">
+              每天只需 <strong>25 分鐘</strong>，循序打好文法、NHS 與超市生活聽說，一步步穩陣通過 BNO ILR <strong>B1</strong> 再衝刺 <strong>B2</strong>。系統會自動記錄你和家人的學習時間！
+            </p>
+          </div>
+
+          <!-- Quick Family Switcher Pills -->
+          <div class="bg-white/10 backdrop-blur rounded-2xl p-4 border border-white/15 space-y-3 shrink-0">
+            <div class="flex items-center justify-between gap-4">
+              <span class="text-xs font-semibold uppercase tracking-wider text-blue-100">目前學習成員</span>
+              <button onclick="openAccountModal()" class="text-xs underline text-amber-200 hover:text-white font-semibold">
+                登入 / 管理 Gmail
+              </button>
+            </div>
+            <div id="familyQuickPills" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 25-Minute Timer + 25-Minute Routine Checklist -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 25-Min Focus Timer -->
+        <div class="lg:col-span-6 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <span>⏱️</span> 每日 25 分鐘專注計時器
+              </h3>
+              <span id="pomodoroStatusBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">
+                待機中
+              </span>
+            </div>
+            <p class="text-sm text-slate-500 mb-6">
+              按「開始 25 分鐘」後，只要你在 App 內學習，系統會同時累積「今日學習分鐘」到目前登入的成員名下。
+            </p>
+          </div>
+
+          <div class="flex flex-col items-center justify-center py-4">
+            <div id="timerRing" class="w-48 h-48 rounded-full border-8 border-blue-100 bg-gradient-to-b from-blue-50 to-white flex flex-col items-center justify-center shadow-inner mb-6">
+              <div id="pomodoroDisplay" class="text-4xl sm:text-5xl font-extrabold text-blue-900 tracking-tight tabular-nums">
+                25:00
+              </div>
+              <div id="pomodoroSubLabel" class="text-xs font-semibold text-slate-500 mt-1">
+                目標：每日 25 分鐘
+              </div>
+            </div>
+
+            <!-- Timer Controls -->
+            <div class="flex flex-wrap items-center justify-center gap-3 w-full">
+              <button
+                id="togglePomodoroBtn"
+                onclick="togglePomodoro()"
+                class="px-6 py-3 rounded-2xl bg-blue-700 hover:bg-blue-800 active:scale-98 text-white font-bold text-sm sm:text-base shadow-md transition flex items-center gap-2"
+              >
+                <span id="pomodoroBtnIcon">▶</span>
+                <span id="pomodoroBtnText">開始 25 分鐘</span>
+              </button>
+              <button
+                onclick="resetPomodoro()"
+                class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition"
+              >
+                重設
+              </button>
+              <button
+                onclick="logQuickFiveMinutes()"
+                class="px-4 py-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-sm transition"
+                title="若你剛完成一小段練習，可手動補登 5 分鐘"
+              >
+                +5 分鐘打卡
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>自動背景計時（在 App 內停留/操作時累積）</span>
+            <span id="liveSessionSecLabel" class="font-semibold text-blue-700">本次已學：0 分 0 秒</span>
+          </div>
+        </div>
+
+        <!-- Suggested 25-Min Daily Study Plan -->
+        <div class="lg:col-span-6 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span>🗓️</span> 黃金 25 分鐘學習流程建議
+            </h3>
+            <span class="text-xs font-semibold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-full">
+              聽說讀寫均衡
+            </span>
+          </div>
+          <p class="text-sm text-slate-500">
+            不用死背整本字典！跟著以下 4 個小步驟，每天 25 分鐘就能明顯感覺聽得懂、敢開口：
+          </p>
+
+          <div class="space-y-3">
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
+              <span class="px-2.5 py-1 rounded-xl bg-blue-700 text-white text-xs font-extrabold shrink-0">5 分鐘</span>
+              <div class="flex-1">
+                <div class="font-bold text-sm text-slate-900">1. 單字卡聽英式發音 + 唸例句</div>
+                <p class="text-xs text-slate-600 mt-0.5">按「🇬🇧 英式發音」聽兩次，跟著大聲唸一次。</p>
+              </div>
+              <button onclick="switchTab('flashcards')" class="text-xs font-bold text-blue-700 hover:underline shrink-0">去背單字 →</button>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
+              <span class="px-2.5 py-1 rounded-xl bg-indigo-700 text-white text-xs font-extrabold shrink-0">7 分鐘</span>
+              <div class="flex-1">
+                <div class="font-bold text-sm text-slate-900">2. 零基礎文法一小步</div>
+                <p class="text-xs text-slate-600 mt-0.5">每天只學 1 個文法重點，看清楚中文解說與常見錯誤。</p>
+              </div>
+              <button onclick="switchTab('grammar')" class="text-xs font-bold text-indigo-700 hover:underline shrink-0">學文法 →</button>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
+              <span class="px-2.5 py-1 rounded-xl bg-rose-700 text-white text-xs font-extrabold shrink-0">8 分鐘</span>
+              <div class="flex-1">
+                <div class="font-bold text-sm text-slate-900">3. 英國生活聽說 + 外師對話糾正</div>
+                <p class="text-xs text-slate-600 mt-0.5">練習看 GP、超市、鄰居聊天，並讓英式外師幫你改句子。</p>
+              </div>
+              <button onclick="switchTab('tutor')" class="text-xs font-bold text-rose-700 hover:underline shrink-0">找外師 →</button>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
+              <span class="px-2.5 py-1 rounded-xl bg-teal-700 text-white text-xs font-extrabold shrink-0">5 分鐘</span>
+              <div class="flex-1">
+                <div class="font-bold text-sm text-slate-900">4. 選擇題小測驗衝刺 B1/B2</div>
+                <p class="text-xs text-slate-600 mt-0.5">檢視今天吸收了多少，累積家庭計分板分數。</p>
+              </div>
+              <button onclick="switchTab('quiz')" class="text-xs font-bold text-teal-700 hover:underline shrink-0">做測驗 →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Family Daily Study Time Leaderboard -->
+      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 flex items-center gap-2">
+              <span>🏆</span> 家人每日使用時間看板（Ivan、Joyce 與 Gmail 成員）
+            </h3>
+            <p class="text-sm text-slate-500">
+              每位家人登入或切換帳號後，今天累積的學習分鐘數與 25 分鐘達標進度都會即時顯示。
+            </p>
+          </div>
+          <button onclick="openAccountModal()" class="px-4 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 font-bold text-xs sm:text-sm border border-blue-200 transition self-start sm:self-auto">
+            + 新增 / 登入 Gmail 帳號
+          </button>
+        </div>
+
+        <div id="familyLeaderboardGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: FLASHCARDS (單字卡背誦區)                                      -->
+    <!-- ===================================================================== -->
+    <section id="tab-flashcards" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900">🃏 英國生活 & B1/B2 單字卡背誦區</h2>
+          <p class="text-sm text-slate-500 mt-0.5">點擊卡片翻面看中文翻譯與英式例句，按「🇬🇧 英式發音」聽道地口音。</p>
+        </div>
+        <div class="flex items-center gap-3 text-sm font-bold">
+          <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200">
+            已掌握：<span id="masteredCountLabel">0</span> / <span id="totalCardsLabel">0</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Category Filter Chips -->
+      <div id="flashcardCategories" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+      <!-- Flashcard Stage -->
+      <div class="max-w-2xl mx-auto space-y-4">
+        <div class="flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-500 px-1">
+          <span id="cardIndexLabel">第 1 / 12 張</span>
+          <span id="cardCategoryBadge" class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 font-bold">NHS & GP</span>
+        </div>
+
+        <!-- 3D Flippable Card -->
+        <div class="perspective-1200 cursor-pointer select-none" onclick="flipCurrentCard()">
+          <div id="flashcardInner" class="card-inner relative w-full min-h-[340px] sm:min-h-[370px]">
+            <!-- Front Face -->
+            <div class="card-face absolute inset-0 bg-white rounded-3xl border-2 border-slate-200 shadow-md p-6 sm:p-8 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span id="cardLevelTag" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">
+                  B1 必備
+                </span>
+                <span id="cardMasteredBadge" class="hidden px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                  ✓ 已熟記
+                </span>
+              </div>
+
+              <div class="text-center my-auto space-y-3 py-4">
+                <div id="cardWord" class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+                  GP surgery
+                </div>
+                <div id="cardIpa" class="text-sm sm:text-base font-medium text-blue-700 bg-blue-50 inline-block px-3 py-1 rounded-xl">
+                  /ˌdʒiː ˈpiː ˌsɜː.dʒər.i/
+                </div>
+                <p class="text-xs text-slate-400 pt-2">點擊卡片查看中文解釋與英式例句</p>
+              </div>
+
+              <div class="flex items-center justify-center gap-3" onclick="event.stopPropagation()">
+                <button
+                  onclick="speakText(getCurrentCard().word)"
+                  class="px-4 py-2.5 rounded-2xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm shadow transition flex items-center gap-2"
+                >
+                  <span>🇬🇧</span> 聽單字發音
+                </button>
+                <button
+                  onclick="speakText(getCurrentCard().exampleEn)"
+                  class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition flex items-center gap-2"
+                >
+                  <span>🔊</span> 聽例句
+                </button>
+              </div>
+            </div>
+
+            <!-- Back Face -->
+            <div class="card-face card-back absolute inset-0 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white rounded-3xl border-2 border-blue-900 shadow-lg p-6 sm:p-8 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-300">中文翻譯與英式例句</span>
+                <span class="text-xs text-slate-300">再點一下翻回正面</span>
+              </div>
+
+              <div class="my-auto space-y-4 py-2">
+                <div>
+                  <div class="text-xs text-blue-300 font-semibold mb-1">中文意思</div>
+                  <div id="cardMeaningZh" class="text-2xl sm:text-3xl font-extrabold text-amber-300">
+                    家庭醫生診所 / 門診
+                  </div>
+                </div>
+
+                <div class="bg-white/10 rounded-2xl p-4 space-y-2 border border-white/10">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-blue-200">🇬🇧 英國生活例句</span>
+                    <button
+                      onclick="event.stopPropagation(); speakText(getCurrentCard().exampleEn)"
+                      class="text-xs bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg font-semibold transition"
+                    >
+                      🔊 朗讀例句
+                    </button>
+                  </div>
+                  <p id="cardExampleEn" class="text-sm sm:text-base font-semibold text-white leading-relaxed">
+                    "I need to ring my GP surgery at 8 a.m. to book an appointment."
+                  </p>
+                  <p id="cardExampleZh" class="text-xs sm:text-sm text-blue-100">
+                    「我需要在早上8點打電話去家庭醫生診所預約看診。」
+                  </p>
+                </div>
+
+                <p id="cardTip" class="text-xs text-amber-200/90 bg-amber-500/10 border border-amber-400/20 rounded-xl px-3 py-2"></p>
+              </div>
+
+              <div class="text-right text-xs text-slate-400">
+                單字：<span id="cardBackWord" class="font-semibold text-slate-200"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Navigation & Mastery Controls -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+          <button onclick="prevCard()" class="py-3 px-4 rounded-2xl bg-white hover:bg-slate-100 border border-slate-200 font-bold text-sm text-slate-800 shadow-2xs transition">
+            ← 上一張
+          </button>
+          <button onclick="nextCard()" class="py-3 px-4 rounded-2xl bg-white hover:bg-slate-100 border border-slate-200 font-bold text-sm text-slate-800 shadow-2xs transition">
+            下一張 →
+          </button>
+          <button onclick="shuffleCards()" class="py-3 px-4 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 font-bold text-sm text-amber-900 shadow-2xs transition">
+            🔀 隨機洗牌
+          </button>
+          <button id="toggleMasteredBtn" onclick="toggleCurrentMastered()" class="py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 font-bold text-sm text-white shadow-2xs transition">
+            ✓ 標記已熟記
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: STEP-BY-STEP GRAMMAR FROM SCRATCH (零基礎文法)               -->
+    <!-- ===================================================================== -->
+    <section id="tab-grammar" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 mb-2">
+            由最初 Level 0 開始教起
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">📐 零基礎文法急救班</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            不用怕專有名詞！我們從「主詞 + 動詞」最基本的句子結構開始，一步步建立信心，為 B1 與 B2 寫作和口語打底。
+          </p>
+        </div>
+        <div class="text-xs font-bold text-slate-600 bg-slate-100 px-4 py-2.5 rounded-2xl shrink-0">
+          已完成文法小測驗：<span id="grammarCompletedCount" class="text-indigo-700 text-sm">0</span> / <span id="grammarTotalCount">5</span>
+        </div>
+      </div>
+
+      <!-- Grammar Lessons Step Selector -->
+      <div id="grammarStepTabs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
+
+      <!-- Active Grammar Lesson Card -->
+      <div id="grammarLessonDetail" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: UK DAILY SCENARIOS & BNO ILR B1 -> B2 ROADMAP                  -->
+    <!-- ===================================================================== -->
+    <section id="tab-scenarios" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">🇬🇧 英國生活聽說 & BNO ILR (B1 → B2) 進階攻略</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            涵蓋看 NHS 醫生、超市與商店消費、跟鄰居聊天、日常生活應用，以及從 B1 過渡到 B2 的實用方法。
+          </p>
+        </div>
+        <div class="flex rounded-2xl bg-slate-100 p-1 shrink-0">
+          <button id="subtabScenariosBtn" onclick="switchScenarioSubtab('daily')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-900 shadow-2xs transition">
+            生活聽說情境
+          </button>
+          <button id="subtabBnoBtn" onclick="switchScenarioSubtab('bno')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+            BNO ILR B1 → B2
+          </button>
+        </div>
+      </div>
+
+      <!-- Subtab A: Daily UK Listening & Speaking -->
+      <div id="scenarioDailyPanel" class="space-y-6">
+        <div id="scenarioFilterChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        <div id="scenarioCardsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+      </div>
+
+      <!-- Subtab B: BNO Visa ILR B1 -> B2 Roadmap -->
+      <div id="scenarioBnoPanel" class="hidden space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- B1 Card -->
+          <div class="bg-white rounded-3xl p-6 border-2 border-blue-200 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-blue-100 text-blue-800">STAGE 1 · 合格門檻</span>
+              <span class="text-xs font-bold text-slate-500">CEFR B1</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900">B1 程度重點：能應付熟悉日常情境</h3>
+            <ul class="space-y-2.5 text-sm text-slate-700">
+              <li class="flex items-start gap-2"><span class="text-blue-700 font-bold">•</span><span><strong>聽與說：</strong>能聽懂慢速或清晰的生活對話（工作、家庭、看醫生、購物），並用簡單連貫的句子表達意見與經歷。</span></li>
+              <li class="flex items-start gap-2"><span class="text-blue-700 font-bold">•</span><span><strong>文法核心：</strong>熟練現在式、過去式、未來計畫（going to / will）、基本情態助動詞（can, should, have to）。</span></li>
+              <li class="flex items-start gap-2"><span class="text-blue-700 font-bold">•</span><span><strong>合格策略：</strong>不要怕有口音，重點是「聽得懂問題、能完整回答原因和例子（Because..., For example...）」。</span></li>
+            </ul>
+          </div>
+
+          <!-- B2 Card -->
+          <div class="bg-white rounded-3xl p-6 border-2 border-rose-200 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800">STAGE 2 · 更高標準 / 進階融合</span>
+              <span class="text-xs font-bold text-slate-500">CEFR B2</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900">B2 程度重點：自然流暢、能解釋利弊與抽象話題</h3>
+            <ul class="space-y-2.5 text-sm text-slate-700">
+              <li class="flex items-start gap-2"><span class="text-rose-700 font-bold">•</span><span><strong>聽與說：</strong>能跟上英國母語者正常語速的討論，清楚說明觀點、比較優缺點（On the one hand..., However...）並應對突發狀況。</span></li>
+              <li class="flex items-start gap-2"><span class="text-rose-700 font-bold">•</span><span><strong>文法與詞彙：</strong>靈活運用完成式（Present Perfect）、被動語態、條件句（If I had...）、以及道地英式片語與連接詞。</span></li>
+              <li class="flex items-start gap-2"><span class="text-rose-700 font-bold">•</span><span><strong>B1 → B2 躍升秘訣：</strong>回答問題時多加一句「解釋原因」或「舉例」，並善用英式外師對話練習修正中式句型。</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- B1 -> B2 Speaking Prompts -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-extrabold text-slate-900">🎯 B1 → B2 口說實戰題庫（可按朗讀聽示範，再到「英式外師對話」試講）</h3>
+          <div id="bnoPromptsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 5: BRITISH AI TUTOR CONVERSATION (外國人英式英語老師對話)       -->
+    <!-- ===================================================================== -->
+    <section id="tab-tutor" class="tab-panel hidden space-y-5">
+      <!-- Tutor Controls Header -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">🗣️ 外國人英式英語老師對話練習</h2>
+            <p class="text-sm text-slate-600 mt-0.5">
+              可自訂男老師（Oliver）或女老師（Charlotte）陪你聊天，輸入或用語音說英文後，老師會自然回覆並提示<strong>更道地的英式說法</strong>！
+            </p>
+          </div>
+
+          <!-- Male / Female Teacher Toggle -->
+          <div class="flex items-center gap-2 bg-slate-100 p-1.5 rounded-2xl shrink-0">
+            <button
+              id="teacherMaleBtn"
+              onclick="setTeacherGender('male')"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-blue-700 text-white shadow-xs"
+            >
+              <span>👨🏻</span> 男老師 Oliver
+            </button>
+            <button
+              id="teacherFemaleBtn"
+              onclick="setTeacherGender('female')"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-700 hover:bg-white"
+            >
+              <span>👩🏼</span> 女老師 Charlotte
+            </button>
+          </div>
+        </div>
+
+        <!-- Topic Preset & Auto-Speak Toggle -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <span class="text-xs font-bold text-slate-500 shrink-0">情境主題：</span>
+            <button onclick="setTutorTopic('general')" class="tutor-topic-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200 whitespace-nowrap">自由聊天</button>
+            <button onclick="setTutorTopic('nhs')" class="tutor-topic-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap">看 NHS 醫生</button>
+            <button onclick="setTutorTopic('shopping')" class="tutor-topic-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap">超市與購物</button>
+            <button onclick="setTutorTopic('neighbour')" class="tutor-topic-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap">鄰居閒聊</button>
+            <button onclick="setTutorTopic('b1b2')" class="tutor-topic-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap">B1/B2 問答練習</button>
+          </div>
+
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+            <input id="autoSpeakTutorCheckbox" type="checkbox" checked class="rounded text-blue-700 focus:ring-blue-500" />
+            <span>老師回覆自動英式朗讀</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Chat Window -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+        <div id="chatMessagesContainer" class="p-4 sm:p-6 space-y-4 max-h-[500px] overflow-y-auto bg-slate-50/60"></div>
+
+        <!-- Quick Starter Phrases -->
+        <div class="px-4 py-2.5 bg-white border-t border-slate-100 flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <span class="text-xs font-bold text-slate-400 shrink-0">試試說：</span>
+          <button onclick="useStarterPhrase('I go to GP yesterday because I have a headache.')" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-blue-50 text-xs text-slate-700 hover:text-blue-800 font-medium whitespace-nowrap transition">
+            "I go to GP yesterday..."（測試文法糾正）
+          </button>
+          <button onclick="useStarterPhrase('Excuse me, where can I find oat milk and baked beans?')" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-blue-50 text-xs text-slate-700 hover:text-blue-800 font-medium whitespace-nowrap transition">
+            "Where can I find oat milk..."
+          </button>
+          <button onclick="useStarterPhrase('Lovely weather today, isn’t it? I moved to the UK recently.')" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-blue-50 text-xs text-slate-700 hover:text-blue-800 font-medium whitespace-nowrap transition">
+            "Lovely weather today, isn't it?"
+          </button>
+        </div>
+
+        <!-- Input Bar + Mic Button -->
+        <form onsubmit="handleTutorSubmit(event)" class="p-3 sm:p-4 bg-white border-t border-slate-200 flex items-center gap-2">
+          <button
+            type="button"
+            id="micRecordBtn"
+            onclick="toggleVoiceInput()"
+            class="px-3.5 py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-sm transition shrink-0 flex items-center gap-1.5"
+            title="按住或點擊用英文說話（需瀏覽器支援語音辨識）"
+          >
+            <span id="micIcon">🎤</span>
+            <span id="micLabel" class="hidden sm:inline">說話</span>
+          </button>
+
+          <input
+            id="tutorInput"
+            type="text"
+            placeholder="用英文輸入你想說的話，老師會回覆並幫你修正..."
+            class="flex-1 px-4 py-3 rounded-2xl bg-slate-100 focus:bg-white border border-slate-200 focus:border-blue-600 focus:outline-none text-sm text-slate-900"
+            autocomplete="off"
+          />
+
+          <button
+            type="submit"
+            class="px-5 py-3 rounded-2xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm shadow transition shrink-0"
+          >
+            送出
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 6: INTERACTIVE QUIZ & SCOREBOARD (互動式選擇題測驗 + 計分板)    -->
+    <!-- ===================================================================== -->
+    <section id="tab-quiz" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left 8 Cols: Interactive Multiple-Choice Quiz -->
+        <div class="lg:col-span-8 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900">📝 互動式選擇題測驗</h2>
+              <p class="text-xs sm:text-sm text-slate-500">涵蓋零基礎文法、英國生活聽說與 B1/B2 詞彙用法</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-800 font-bold text-xs sm:text-sm">
+                題目：<span id="quizProgressLabel">1 / 8</span>
+              </span>
+              <span class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 font-bold text-xs sm:text-sm">
+                本次得分：<span id="quizSessionScore">0</span>
+              </span>
+            </div>
+          </div>
+
+          <div id="quizQuestionArea" class="space-y-4"></div>
+
+          <div id="quizFeedbackBox" class="hidden rounded-2xl p-4 border text-sm space-y-1.5"></div>
+
+          <div class="flex items-center justify-between pt-2">
+            <button onclick="restartQuiz()" class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition">
+              🔄 重新開始測驗
+            </button>
+            <button id="nextQuizBtn" onclick="nextQuizQuestion()" class="hidden px-6 py-2.5 rounded-2xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs sm:text-sm shadow transition">
+              下一題 →
+            </button>
+          </div>
+        </div>
+
+        <!-- Right 4 Cols: Scoreboard -->
+        <div class="lg:col-span-4 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5">
+          <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <span>📊</span> 簡易計分板
+          </h3>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-4 rounded-2xl bg-blue-50 border border-blue-100">
+              <div class="text-xs font-semibold text-blue-700">目前成員最高分</div>
+              <div id="scoreboardBestScore" class="text-2xl font-extrabold text-blue-950 mt-1">0 分</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100">
+              <div class="text-xs font-semibold text-emerald-700">累積答對率</div>
+              <div id="scoreboardAccuracy" class="text-2xl font-extrabold text-emerald-950 mt-1">0%</div>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">家庭成員測驗成績</div>
+            <div id="familyScoreboardList" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 shadow-lg">
+    <div class="grid grid-cols-6 text-[11px] font-bold">
+      <button data-tab="focus" onclick="switchTab('focus')" class="mobile-nav-btn py-2.5 flex flex-col items-center justify-center gap-0.5 text-blue-700">
+        <span class="text-base">⏱️</span>
+        <span>25分/家人</span>
+      </button>
+      <button data-tab="flashcards" onclick="switchTab('flashcards')" class="mobile-nav-btn py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-500">
+        <span class="text-base">🃏</span>
+        <span>單字卡</span>
+      </button>
+      <button data-tab="grammar" onclick="switchTab('grammar')" class="mobile-nav-btn py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-500">
+        <span class="text-base">📐</span>
+        <span>文法</span>
+      </button>
+      <button data-tab="scenarios" onclick="switchTab('scenarios')" class="mobile-nav-btn py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-500">
+        <span class="text-base">🇬🇧</span>
+        <span>生活/B1B2</span>
+      </button>
+      <button data-tab="tutor" onclick="switchTab('tutor')" class="mobile-nav-btn py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-500">
+        <span class="text-base">🗣️</span>
+        <span>外師對話</span>
+      </button>
+      <button data-tab="quiz" onclick="switchTab('quiz')" class="mobile-nav-btn py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-500">
+        <span class="text-base">📝</span>
+        <span>測驗/分數</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- ACCOUNT / GMAIL SIGN-IN MODAL                                         -->
+  <!-- ===================================================================== -->
+  <div id="accountModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900">👤 家人帳號與 Gmail 登入</h3>
+        <button onclick="closeAccountModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-600">
+        可直接選擇 <strong>Ivan</strong> 或 <strong>Joyce</strong>，也可以輸入你的 <strong>Gmail 帳號</strong>登入建立個人學習檔案，方便全家一起追蹤每日使用時間。
+      </p>
+
+      <!-- Existing Profiles List -->
+      <div id="modalProfilesList" class="space-y-2 max-h-48 overflow-y-auto"></div>
+
+      <!-- Gmail Sign-In Form -->
+      <form onsubmit="handleGmailSignIn(event)" class="space-y-3 pt-2 border-t border-slate-100">
+        <div class="text-xs font-bold text-slate-700">使用 Gmail 帳號登入 / 新增成員</div>
+        <div>
+          <label class="block text-xs text-slate-500 mb-1">顯示名稱（例如：爸爸、媽媽、Ivan、Joyce）</label>
+          <input id="gmailDisplayNameInput" type="text" required placeholder="例如：Family Member" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-blue-600 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-500 mb-1">Gmail 地址</label>
+          <input id="gmailAddressInput" type="email" required placeholder="yourname@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-blue-600 focus:outline-none" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm shadow transition flex items-center justify-center gap-2">
+          <span>G</span> 登入並切換至此 Gmail 帳號
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. STORAGE & INITIAL STATE
+    // -----------------------------------------------------------------------
+    const STORAGE_KEY = 'britpath_uk_family_app_v1';
+
+    function getTodayKey() {
+      const now = new Date();
+      return now.toISOString().slice(0, 10);
+    }
+
+    function createDefaultState() {
+      const today = getTodayKey();
+      return {
+        activeUserId: 'ivan',
+        users: {
+          ivan: {
+            id: 'ivan',
+            name: 'Ivan',
+            email: 'ivan.family@gmail.com',
+            role: '家人成員',
+            avatarBg: 'bg-blue-700',
+            dailySeconds: { [today]: 0 },
+            streakDays: 3,
+            bestQuizScore: 0,
+            totalQuizAnswered: 0,
+            totalQuizCorrect: 0
+          },
+          joyce: {
+            id: 'joyce',
+            name: 'Joyce',
+            email: 'joyce.family@gmail.com',
+            role: '家人成員',
+            avatarBg: 'bg-rose-600',
+            dailySeconds: { [today]: 0 },
+            streakDays: 4,
+            bestQuizScore: 0,
+            totalQuizAnswered: 0,
+            totalQuizCorrect: 0
+          }
+        },
+        masteredCardIds: [],
+        completedGrammarIds: [],
+        teacherGender: 'male', // 'male' (Oliver) or 'female' (Charlotte)
+        tutorTopic: 'general',
+        chatHistory: [
+          {
+            sender: 'tutor',
+            teacherName: 'Oliver',
+            gender: 'male',
+            text: "Hello! Welcome to your UK English practice. I'm Oliver from London. Don't worry about making mistakes—we're here to build your confidence for daily life in the UK and your B1/B2 journey. How has your day been so far?",
+            correction: null
+          }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          users: {
+            ...def.users,
+            ...(parsed.users || {})
+          }
+        };
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    let appState = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        // Ignore quota errors in restricted environments
+      }
+    }
+
+    function getActiveUser() {
+      if (!appState.users[appState.activeUserId]) {
+        appState.activeUserId = 'ivan';
+      }
+      const user = appState.users[appState.activeUserId];
+      const today = getTodayKey();
+      if (!user.dailySeconds) user.dailySeconds = {};
+      if (typeof user.dailySeconds[today] !== 'number') user.dailySeconds[today] = 0;
+      return user;
+    }
+
+    function showToast(message, icon = '✨') {
+      const banner = document.getElementById('toastBanner');
+      const iconEl = document.getElementById('toastIcon');
+      const textEl = document.getElementById('toastText');
+      if (!banner || !iconEl || !textEl) return;
+      iconEl.textContent = icon;
+      textEl.textContent = message;
+      banner.classList.remove('hidden');
+      clearTimeout(window.__toastTimeout);
+      window.__toastTimeout = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2800);
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. WEB SPEECH API (BRITISH ENGLISH en-GB TTS & STT)
+    // -----------------------------------------------------------------------
+    function pickBritishVoice(preferredGender = null) {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const gbVoices = voices.filter(v => v.lang && v.lang.toLowerCase().includes('en-gb'));
+      const pool = gbVoices.length > 0 ? gbVoices : voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+      if (pool.length === 0) return null;
+
+      if (preferredGender === 'female') {
+        const femaleMatch = pool.find(v => /female|kate|serena|martha|charlotte|sonia|libby|hazel|susan|victoria/i.test(v.name));
+        if (femaleMatch) return femaleMatch;
+      } else if (preferredGender === 'male') {
+        const maleMatch = pool.find(v => /male|oliver|daniel|arthur|george|ryan|thomas|james/i.test(v.name));
+        if (maleMatch) return maleMatch;
+      }
+      return pool[0];
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+
+    function speakText(text, gender = null) {
+      if (!text) return;
+      if (!('speechSynthesis' in window)) {
+        showToast('此瀏覽器不支援語音朗讀，請參考文字與音標學習。', 'ℹ️');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'en-GB';
+        utter.rate = 0.94; // Clear, friendly pace for learners
+        const voice = pickBritishVoice(gender);
+        if (voice) utter.voice = voice;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        showToast('語音播放遇到阻擋，請再按一次播放。', 'ℹ️');
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. CURRICULUM DATA (FLASHCARDS, GRAMMAR, SCENARIOS, B1/B2, QUIZ)
+    // -----------------------------------------------------------------------
+    const FLASHCARDS = [
+      {
+        id: 'fc1',
+        category: 'NHS & GP',
+        level: 'B1 生活必備',
+        word: 'GP surgery',
+        ipa: '/ˌdʒiː ˈpiː ˌsɜː.dʒər.i/',
+        meaningZh: '家庭醫生診所 / 社區門診',
+        exampleEn: 'I rang my GP surgery this morning to book an appointment.',
+        exampleZh: '我今早打電話去家庭醫生診所預約看診。',
+        tip: '在英國，「GP」指 General Practitioner（家庭醫生），看普通病通常先登記並預約 GP。'
+      },
+      {
+        id: 'fc2',
+        category: 'NHS & GP',
+        level: 'B1 實用詞彙',
+        word: 'prescription',
+        ipa: '/prɪˈskrɪp.ʃən/',
+        meaningZh: '處方箋 / 醫生開的藥單',
+        exampleEn: 'The doctor sent an electronic prescription to the local chemist.',
+        exampleZh: '醫生把電子處方傳送到附近的藥房了。',
+        tip: '在英國藥房拿處方藥時，常說 chemist 或 pharmacy。'
+      },
+      {
+        id: 'fc3',
+        category: 'NHS & GP',
+        level: 'B1/B2 實用',
+        word: 'NHS 111',
+        ipa: '/ˌen.eɪtʃ.es wʌn wʌn wʌn/',
+        meaningZh: 'NHS 非緊急醫療諮詢專線',
+        exampleEn: 'If your GP surgery is closed and it is not an emergency, call NHS 111.',
+        exampleZh: '如果診所關門又不是緊急危及生命的情況，可以打 NHS 111。',
+        tip: '真正的危急急救才撥打 999；日常或晚上非緊急醫療問題可用 111。'
+      },
+      {
+        id: 'fc4',
+        category: '超市與購物',
+        level: 'B1 生活必備',
+        word: 'queue / trolley / basket',
+        ipa: '/kjuː/ · /ˈtrɒl.i/ · /ˈbɑː.skɪt/',
+        meaningZh: '排隊 / 購物車 / 購物籃',
+        exampleEn: 'There is a long queue at the till, so let’s use the self-checkout.',
+        exampleZh: '收銀台排了很長的隊，我們去自助結帳吧。',
+        tip: '英式英文把購物推車叫做 trolley，收銀台常說 till 或 checkout。'
+      },
+      {
+        id: 'fc5',
+        category: '超市與購物',
+        level: 'B1 實用詞彙',
+        word: 'receipt',
+        ipa: '/rɪˈsiːt/',
+        meaningZh: '收據（注意 p 不發音！）',
+        exampleEn: 'Could I have a receipt, please, in case I need to return it?',
+        exampleZh: '請問可以給我收據嗎？萬一需要退貨時可以用。',
+        tip: '發音重點：receipt 裡面的 p 是不發音的，讀作 /rɪˈsiːt/。'
+      },
+      {
+        id: 'fc6',
+        category: '超市與購物',
+        level: 'B2 進階表達',
+        word: 'exchange / refund',
+        ipa: '/ɪksˈtʃeɪndʒ/ · /ˈriː.fʌnd/',
+        meaningZh: '換貨 / 退款',
+        exampleEn: 'The jacket is too small—would it be possible to get a refund or exchange?',
+        exampleZh: '這件外套太小了，請問可以退款或換貨嗎？',
+        tip: 'B2 口說時加上「Would it be possible to...?」會顯得非常有禮貌且自然。'
+      },
+      {
+        id: 'fc7',
+        category: '鄰居與日常',
+        level: 'B1 融入生活',
+        word: 'bin day / recycling',
+        ipa: '/bɪn deɪ/ · /ˌriːˈsaɪ.klɪŋ/',
+        meaningZh: '倒垃圾日 / 資源回收',
+        exampleEn: 'Do you know what day bin day is on our street?',
+        exampleZh: '你知道我們這條街的倒垃圾日是星期幾嗎？',
+        tip: '剛搬進英國社區時，問鄰居「Bin day」是超自然又實用的破冰話題！'
+      },
+      {
+        id: 'fc8',
+        category: '鄰居與日常',
+        level: 'B1 融入生活',
+        word: 'settled in',
+        ipa: '/ˈset.əld ɪn/',
+        meaningZh: '適應新環境 / 安頓下來',
+        exampleEn: 'Hi there, how are you settling in after moving to the neighbourhood?',
+        exampleZh: '嗨，搬到這個社區後，你們適應得還好嗎？',
+        tip: '英國鄰居很常用「Are you settled in?」關心剛搬來的新鄰居。'
+      },
+      {
+        id: 'fc9',
+        category: '鄰居與日常',
+        level: 'B2 進階表達',
+        word: 'neighbourly / community',
+        ipa: '/ˈneɪ.bə.li/ · /kəˈmjuː.nə.ti/',
+        meaningZh: '睦鄰友善的 / 社區',
+        exampleEn: 'Having a friendly community makes a huge difference when you live abroad.',
+        exampleZh: '在國外生活時，擁有友善的社區會帶來很大的不同。',
+        tip: 'B2 考試或日常表達觀點時，善用「make a huge difference（帶來很大影響）」。'
+      },
+      {
+        id: 'fc10',
+        category: 'B1/B2 考試進階',
+        level: 'B1 必備',
+        word: 'appointment',
+        ipa: '/əˈpɔɪnt.mənt/',
+        meaningZh: '預約（看醫生、銀行、 council 等）',
+        exampleEn: 'I have a dental appointment at half past two on Thursday.',
+        exampleZh: '我星期四下午兩點半有牙醫預約。',
+        tip: '英式時間說法：half past two 就是 2:30，quarter to three 就是 2:45。'
+      },
+      {
+        id: 'fc11',
+        category: 'B1/B2 考試進階',
+        level: 'B2 進階表達',
+        word: 'on the other hand',
+        ipa: '/ɒn ði ˈʌð.ə hænd/',
+        meaningZh: '另一方面（用於比較利弊）',
+        exampleEn: 'Living in the countryside is peaceful; on the other hand, transport is less frequent.',
+        exampleZh: '住在鄉下很寧靜；另一方面，交通班次比較少。',
+        tip: 'B1 回答多用 because / and；B2 進階時加入 on the other hand / however，邏輯會更強。'
+      },
+      {
+        id: 'fc12',
+        category: 'B1/B2 考試進階',
+        level: 'B2 進階表達',
+        word: 'convenient',
+        ipa: '/kənˈviː.ni.ənt/',
+        meaningZh: '方便的、省事的',
+        exampleEn: 'Shopping online is convenient, though I prefer checking fresh produce in person.',
+        exampleZh: '網購很方便，不過我還是喜歡親自挑選新鮮蔬果。',
+        tip: '注意：形容「人有空」用 convenient 容易不自然，形容「事情/地點/時間方便」最準確。'
+      }
+    ];
+
+    const GRAMMAR_LESSONS = [
+      {
+        id: 'g1',
+        stepLabel: '第 1 課 · 最基礎',
+        title: 'be 動詞（am / is / are）與基本句型',
+        levelTag: 'Level 0 → B1 起步',
+        summary: '英文句子最核心的骨架是「誰（主詞）＋ 做什麼 / 是什麼（動詞）」。當句中沒有一般動作動詞時，就要用 be 動詞來表示身分、狀態、心情或位置。',
+        rules: [
+          { formula: 'I + am (I’m)', example: 'I am new here. / I’m ready.', zh: '我剛到這裡。/ 我準備好了。' },
+          { formula: 'He / She / It / 單數 + is (’s)', example: 'The clinic is near the station.', zh: '診所就在車站附近。' },
+          { formula: 'We / You / They / 複數 + are (’re)', example: 'We are happy to live here.', zh: '我們很高興住在這裡。' }
+        ],
+        commonMistake: {
+          wrong: 'I very tired today.',
+          right: 'I am very tired today. （或 I’m really tired today.）',
+          explain: '「tired（累的）」是形容詞，前面一定要有 be 動詞（am），不能直接說 I tired。'
+        },
+        quickCheck: {
+          question: '快速小測驗：完成句子「Joyce and I ___ at the supermarket.」',
+          options: ['am', 'is', 'are'],
+          answerIndex: 2,
+          feedback: '答對了！Joyce and I 是兩個人（複數），所以搭配 are。'
+        }
+      },
+      {
+        id: 'g2',
+        stepLabel: '第 2 課 · 日常習慣',
+        title: '現在簡單式（Present Simple）：每天做的事',
+        levelTag: 'B1 日常必考',
+        summary: '用來講每天的習慣、作息或事實。記住一個黃金口訣：主詞是 He / She / It（第三人稱單數）時，現在式動詞通常要加 -s 或 -es。',
+        rules: [
+          { formula: 'I / We / You / They + 原形動詞', example: 'I drink tea every morning.', zh: '我每天早上喝茶。' },
+          { formula: 'He / She / It + 動詞 + s/es', example: 'Ivan walks to work every day.', zh: 'Ivan 每天走路去上班。' },
+          { formula: '否定句：don’t / doesn’t + 原形動詞', example: 'She doesn’t drive yet.', zh: '她還沒開車。' }
+        ],
+        commonMistake: {
+          wrong: 'He don’t like coffee.',
+          right: 'He doesn’t like coffee.',
+          explain: '主詞是 He 時，否定助動詞要用 doesn’t，而且後面的動詞 like 保持原形，不用再加 s。'
+        },
+        quickCheck: {
+          question: '快速小測驗：完成句子「My GP ___ at 8:30 a.m.」',
+          options: ['open', 'opens', 'opening'],
+          answerIndex: 1,
+          feedback: '沒錯！My GP 是單數第三人稱，描述日常營業時間用 opens。'
+        }
+      },
+      {
+        id: 'g3',
+        stepLabel: '第 3 課 · 冠詞與單複數',
+        title: '冠詞 a / an / the 與可數／不可數名詞',
+        levelTag: 'B1 易錯重點',
+        summary: '中文沒有冠詞，但英文名詞前常需要 a / an（泛指「一個」）或 the（特指「雙方都知道的那一個」）。',
+        rules: [
+          { formula: 'a / an + 單數可數名詞', example: 'I need an umbrella today.', zh: '我今天需要一把雨傘。（umbrella 以母音音開頭用 an）' },
+          { formula: 'the + 特定事物 / 獨一無二', example: 'Please pass me the receipt.', zh: '請把那張收據遞給我。（指剛才那張）' },
+          { formula: '不可數名詞（如 information, advice, milk）', example: 'Can I have some advice?', zh: '我可以請教一些建議嗎？（不加 s，也不直接說 an advice）' }
+        ],
+        commonMistake: {
+          wrong: 'Can you give me some advices?',
+          right: 'Can you give me some advice?（或 a piece of advice?）',
+          explain: 'advice 是不可數名詞，不能加複數 s。'
+        },
+        quickCheck: {
+          question: '快速小測驗：英國下雨常帶傘，「I bought ___ umbrella.」應填？',
+          options: ['a', 'an', '不填'],
+          answerIndex: 1,
+          feedback: '答對了！umbrella 發音開頭是母音 /ʌ/，所以用 an。'
+        }
+      },
+      {
+        id: 'g4',
+        stepLabel: '第 4 課 · 過去經驗',
+        title: '過去簡單式（Past Simple）：昨天與過去發生的事',
+        levelTag: 'B1/B2 敘事基礎',
+        summary: '只要事情發生在過去（yesterday, last week, two days ago, when we arrived），動詞就要變成過去式，而且所有主詞都用同一種過去式！',
+        rules: [
+          { formula: '規則變化：動詞 + ed', example: 'We visited Windsor last weekend.', zh: '我們上週末去了溫莎。' },
+          { formula: '常見不規則變化', example: 'go → went, buy → bought, have → had, see → saw', zh: '建議每天背 3 個常見不規則過去式。' },
+          { formula: '過去問句：Did + 主詞 + 原形動詞？', example: 'Did you find everything you needed?', zh: '你有找到你需要的東西嗎？' }
+        ],
+        commonMistake: {
+          wrong: 'Did you went to the post office?',
+          right: 'Did you go to the post office?',
+          explain: '問句已經有 Did 表示過去了，後面的動詞要還原成 go，不能再用 went。'
+        },
+        quickCheck: {
+          question: '快速小測驗：完成句子「Yesterday I ___ two bags of apples.」',
+          options: ['buy', 'buyed', 'bought'],
+          answerIndex: 2,
+          feedback: '太棒了！buy 的過去式是不規則變化的 bought。'
+        }
+      },
+      {
+        id: 'g5',
+        stepLabel: '第 5 課 · 英式禮貌語氣',
+        title: '情態助動詞：can / could / would / should',
+        levelTag: 'B1 → B2 融入英國',
+        summary: '英國人說話非常重視禮貌與委婉。用 could 或 would 代替直接命令或硬邦邦的 want，聽起來會親切很多。',
+        rules: [
+          { formula: 'Could I / we + 原形動詞？', example: 'Could we have a table for two, please?', zh: '請問我們可以要一張兩人桌嗎？' },
+          { formula: 'I would like（I’d like）+ 名詞 / to V', example: 'I’d like to book a routine check-up.', zh: '我想預約一次常規檢查。' },
+          { formula: 'should + 原形動詞（建議 / 應該）', example: 'You should bring your ID just in case.', zh: '你最好帶上證件以防萬一。' }
+        ],
+        commonMistake: {
+          wrong: 'I want you give me a bag.',
+          right: 'Could I have a carrier bag, please?',
+          explain: '在商店或餐廳直接說 I want you... 顯得太生硬，用 Could I have... please? 最道地。'
+        },
+        quickCheck: {
+          question: '快速小測驗：想有禮貌地請店員幫忙找某樣商品，最自然的說法是？',
+          options: ['Excuse me, could you help me find this?', 'Tell me where this is.', 'I wanting this now.'],
+          answerIndex: 0,
+          feedback: '完全正確！Excuse me + could you help me... 是英國最自然有禮的開場。'
+        }
+      }
+    ];
+
+    const UK_SCENARIOS = [
+      {
+        id: 'sc1',
+        category: 'NHS 看診',
+        title: '預約與看 NHS 家庭醫生（GP）',
+        situationZh: '身體不舒服、需要預約 GP 或描述症狀時，清楚說出「哪裡不舒服」與「持續多久」最重要。',
+        phrases: [
+          {
+            en: 'Hello, I’d like to make an appointment to see a doctor.',
+            zh: '你好，我想預約看醫生。'
+          },
+          {
+            en: 'I’ve had a sore throat and a cough for three days.',
+            zh: '我喉嚨痛、咳嗽已經三天了。'
+          },
+          {
+            en: 'Do I need to pick up my prescription at the pharmacy?',
+            zh: '我需要去藥房領處方藥嗎？'
+          }
+        ]
+      },
+      {
+        id: 'sc2',
+        category: '超市與商店',
+        title: '在英國超市與商店消費',
+        situationZh: '逛超市、結帳或詢問尺寸、退換貨時，簡短禮貌的問句就能順利完成。',
+        phrases: [
+          {
+            en: 'Excuse me, where can I find the olive oil?',
+            zh: '不好意思，請問橄欖油在哪一排？'
+          },
+          {
+            en: 'I’m paying by card, thank you.',
+            zh: '我用刷卡付款，謝謝。'
+          },
+          {
+            en: 'Do you have this in a medium, or is this the last one?',
+            zh: '請問這款有中號（M）嗎？還是只剩最後一件了？'
+          }
+        ]
+      },
+      {
+        id: 'sc3',
+        category: '鄰居談話',
+        title: '與英國鄰居寒暄與融入社區',
+        situationZh: '英國鄰居常在門口、花園或倒垃圾時打招呼，重點是微笑、聊日常小事，不需長篇大論。',
+        phrases: [
+          {
+            en: 'Morning! Bit chilly out today, isn’t it?',
+            zh: '早安！今天外面有點涼，對吧？'
+          },
+          {
+            en: 'We moved in last month and we’re really enjoying the area.',
+            zh: '我們上個月搬進來的，很喜歡這一帶。'
+          },
+          {
+            en: 'Sorry to bother you, just checking if the recycling goes out tonight.',
+            zh: '不好意思打擾你，想確認一下今晚是不是要收資源回收？'
+          }
+        ]
+      },
+      {
+        id: 'sc4',
+        category: '日常生活應用',
+        title: '郵局、包裹與生活帳單/預約',
+        situationZh: '寄包裹、取件或處理生活事務時，確認細節與拼字／地址是關鍵。',
+        phrases: [
+          {
+            en: 'I’d like to send this parcel to London by tracked delivery.',
+            zh: '我想用可追蹤寄送把這個包裹寄到倫敦。'
+          },
+          {
+            en: 'Could you spell that for me, please?',
+            zh: '請問你可以幫我拼寫一下嗎？'
+          },
+          {
+            en: 'Sorry, could you speak a bit slower? I’m still practising my English.',
+            zh: '不好意思，可以說慢一點嗎？我還在練習英文。'
+          }
+        ]
+      }
+    ];
+
+    const BNO_SPEAKING_PROMPTS = [
+      {
+        level: 'B1 練習題',
+        promptEn: 'What do you enjoy most about living in the UK, and why?',
+        promptZh: '你最喜歡在英國生活的哪一點？為什麼？（練習用 because 說出原因）',
+        sampleEn: 'I really enjoy the green parks and quiet neighbourhoods in the UK because it helps me relax after a busy week.'
+      },
+      {
+        level: 'B1 練習題',
+        promptEn: 'Tell me about a time you went shopping or visited a doctor here.',
+        promptZh: '分享一次你在這裡購物或看醫生的經驗。（練習用過去式）',
+        sampleEn: 'Last week I went to the supermarket and used the self-checkout for the first time. It was quite easy.'
+      },
+      {
+        level: 'B2 進階題',
+        promptEn: 'Some people prefer shopping in local high streets, while others prefer supermarkets. What is your view?',
+        promptZh: '有人喜歡在傳統商店街購物，有人喜歡超市，你的看法是？（練習比較兩者與給出理由）',
+        sampleEn: 'On the one hand, supermarkets are convenient for getting everything in one place. On the other hand, local shops offer more personal service.'
+      },
+      {
+        level: 'B2 進階題',
+        promptEn: 'How can newcomers build a good relationship with their neighbours?',
+        promptZh: '新搬來的居民可以如何與鄰居建立良好關係？（練習提出建議與影響）',
+        sampleEn: 'Saying hello when you see them outside and keeping shared spaces tidy can make a big difference in building trust.'
+      }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        category: '零基礎文法',
+        question: '下列哪一句文法正確？',
+        options: [
+          'I am very cold this morning.',
+          'I very cold this morning.',
+          'I be very cold this morning.',
+          'Me is very cold this morning.'
+        ],
+        answerIndex: 0,
+        explanation: '描述身體感受「冷（cold）」需要搭配 be 動詞 am，所以「I am very cold this morning.」正確。'
+      },
+      {
+        category: '零基礎文法',
+        question: 'Joyce 每天早上喝英式奶茶，下列哪一句最正確？',
+        options: [
+          'Joyce drink tea every morning.',
+          'Joyce drinks tea every morning.',
+          'Joyce drinking tea every morning.',
+          'Joyce is drink tea every morning.'
+        ],
+        answerIndex: 1,
+        explanation: '主詞 Joyce 是第三人稱單數，現在簡單式動詞 drink 要加 s 變成 drinks。'
+      },
+      {
+        category: 'NHS 生活',
+        question: '在英國想預約看家庭醫生（GP），你常會聽到或用到哪個詞？',
+        options: [
+          'GP surgery / appointment',
+          'bus pass / platform',
+          'boarding gate / baggage',
+          'menu / dessert'
+        ],
+        answerIndex: 0,
+        explanation: 'GP surgery 指家庭醫生診所，appointment 指預約看診。'
+      },
+      {
+        category: '超市與購物',
+        question: '在英國超市結帳時，店員問「Would you like a receipt?」是什麼意思？',
+        options: [
+          '你要不要塑膠袋？',
+          '你要不要收據？',
+          '你要不要會員卡？',
+          '你要不要折價券？'
+        ],
+        answerIndex: 1,
+        explanation: 'receipt 是「收據」（發音 /rɪˈsiːt/，p 不發音）。'
+      },
+      {
+        category: '鄰居日常',
+        question: '鄰居在門口跟你說「Lovely day, isn’t it?」，最適合怎麼回應？',
+        options: [
+          'Yes, it is! Really nice to be out.',
+          'No, I don’t know.',
+          'My name is Ivan.',
+          'Five pounds, please.'
+        ],
+        answerIndex: 0,
+        explanation: '英國人常用附加問句 isn’t it? 聊簡單天氣或日常，親切附和「Yes, it is!」就很自然。'
+      },
+      {
+        category: '過去式文法',
+        question: '昨天去超市買了麵包，正確的過去式句子是？',
+        options: [
+          'Yesterday I buyed some bread.',
+          'Yesterday I buy some bread.',
+          'Yesterday I bought some bread.',
+          'Yesterday I buying some bread.'
+        ],
+        answerIndex: 2,
+        explanation: 'buy 的過去式是不規則變化的 bought。'
+      },
+      {
+        category: 'B1 → B2 進階',
+        question: '想在口說中自然地提出「另一方面」的觀點（提升到 B2 表達），可以用哪個片語？',
+        options: [
+          'On the other hand,',
+          'By mistake,',
+          'At once,',
+          'In half,'
+        ],
+        answerIndex: 0,
+        explanation: '「On the other hand」意為「另一方面」，非常適合在 B1 進階到 B2 時用來對比不同觀點。'
+      },
+      {
+        category: '英式禮貌表達',
+        question: '想請對方講慢一點，下列哪一句最自然又有禮貌？',
+        options: [
+          'Speak slow now.',
+          'Sorry, could you speak a bit slower, please?',
+          'I no understand you.',
+          'Too fast!'
+        ],
+        answerIndex: 1,
+        explanation: '加上 Sorry 與 could you... please? 既清楚表達需求，又符合英式禮貌習慣。'
+      }
+    ];
+
+    // -----------------------------------------------------------------------
+    // 4. TAB NAVIGATION & ACCOUNT / GMAIL MODAL
+    // -----------------------------------------------------------------------
+    let currentTab = 'focus';
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.add('hidden');
+      });
+      const targetPanel = document.getElementById(`tab-${tabName}`);
+      if (targetPanel) targetPanel.classList.remove('hidden');
+
+      // Update Desktop Nav active styles
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('border-blue-700', active);
+        btn.classList.toggle('text-blue-800', active);
+        btn.classList.toggle('bg-blue-50/60', active);
+        btn.classList.toggle('border-transparent', !active);
+        btn.classList.toggle('text-slate-600', !active);
+      });
+
+      // Update Mobile Bottom Nav active styles
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('text-blue-700', active);
+        btn.classList.toggle('text-slate-500', !active);
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openAccountModal() {
+      renderAccountModalProfiles();
+      document.getElementById('accountModal').classList.remove('hidden');
+    }
+
+    function closeAccountModal() {
+      document.getElementById('accountModal').classList.add('hidden');
+    }
+
+    function renderAccountModalProfiles() {
+      const container = document.getElementById('modalProfilesList');
+      const today = getTodayKey();
+      const usersArray = Object.values(appState.users);
+
+      container.innerHTML = usersArray.map(u => {
+        const isCurrent = u.id === appState.activeUserId;
+        const minsToday = Math.floor(((u.dailySeconds && u.dailySeconds[today]) || 0) / 60);
+        const initial = (u.name || 'U').trim().charAt(0).toUpperCase();
+        return `
+          <button
+            onclick="selectUserProfile('${u.id}')"
+            class="w-full p-3 rounded-2xl border text-left flex items-center justify-between gap-3 transition ${
+              isCurrent
+                ? 'bg-blue-50 border-blue-400'
+                : 'bg-slate-50 hover:bg-slate-100 border-slate-200'
+            }"
+          >
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-full ${u.avatarBg || 'bg-blue-700'} text-white font-bold text-sm flex items-center justify-center shrink-0">
+                ${initial}
+              </span>
+              <div class="min-w-0">
+                <div class="font-bold text-sm text-slate-900 truncate">${escapeHtml(u.name)} ${isCurrent ? '<span class="text-xs text-blue-700">(目前使用中)</span>' : ''}</div>
+                <div class="text-xs text-slate-500 truncate">${escapeHtml(u.email || '家庭成員')}</div>
+              </div>
+            </div>
+            <div class="text-xs font-bold text-slate-700 shrink-0">
+              今日 ${minsToday} 分
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectUserProfile(userId) {
+      if (!appState.users[userId]) return;
+      appState.activeUserId = userId;
+      saveState();
+      renderAllUserUI();
+      closeAccountModal();
+      showToast(`已切換至 ${appState.users[userId].name} 的學習檔案`, '👤');
+    }
+
+    function handleGmailSignIn(event) {
+      event.preventDefault();
+      const nameInput = document.getElementById('gmailDisplayNameInput');
+      const emailInput = document.getElementById('gmailAddressInput');
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim().toLowerCase();
+      if (!name || !email) return;
+
+      const safeId = 'gmail_' + email.replace(/[^a-z0-9]/g, '_');
+      const today = getTodayKey();
+      const palette = ['bg-teal-700', 'bg-indigo-700', 'bg-amber-700', 'bg-purple-700'];
+      const colorClass = palette[name.length % palette.length];
+
+      if (!appState.users[safeId]) {
+        appState.users[safeId] = {
+          id: safeId,
+          name,
+          email,
+          role: 'Gmail 家庭帳號',
+          avatarBg: colorClass,
+          dailySeconds: { [today]: 0 },
+          streakDays: 1,
+          bestQuizScore: 0,
+          totalQuizAnswered: 0,
+          totalQuizCorrect: 0
+        };
+      } else {
+        appState.users[safeId].name = name;
+        appState.users[safeId].email = email;
+      }
+
+      appState.activeUserId = safeId;
+      saveState();
+      nameInput.value = '';
+      emailInput.value = '';
+      renderAllUserUI();
+      closeAccountModal();
+      showToast(`已使用 ${email} 登入（${name}）`, '✅');
+    }
+
+    function renderAllUserUI() {
+      const user = getActiveUser();
+      const initial = (user.name || 'U').trim().charAt(0).toUpperCase();
+
+      document.getElementById('headerUserAvatar').textContent = initial;
+      document.getElementById('headerUserAvatar').className = `w-7 h-7 rounded-full ${user.avatarBg || 'bg-blue-700'} text-white flex items-center justify-center text-xs font-bold`;
+      document.getElementById('headerUserName').textContent = user.name;
+      document.getElementById('welcomeUserName').textContent = user.name;
+
+      // Quick family switcher pills on Focus tab
+      const pillsEl = document.getElementById('familyQuickPills');
+      pillsEl.innerHTML = Object.values(appState.users).map(u => {
+        const active = u.id === appState.activeUserId;
+        return `
+          <button
+            onclick="selectUserProfile('${u.id}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
+              active
+                ? 'bg-white text-blue-950 shadow-xs'
+                : 'bg-white/10 hover:bg-white/20 text-white'
+            }"
+          >
+            <span>${escapeHtml(u.name)}</span>
+          </button>
+        `;
+      }).join('');
+
+      renderFamilyLeaderboard();
+      renderScoreboard();
+    }
+
+    function renderFamilyLeaderboard() {
+      const grid = document.getElementById('familyLeaderboardGrid');
+      const today = getTodayKey();
+      const users = Object.values(appState.users);
+
+      grid.innerHTML = users.map(u => {
+        const secs = (u.dailySeconds && u.dailySeconds[today]) || 0;
+        const mins = Math.floor(secs / 60);
+        const remSecs = secs % 60;
+        const targetMins = 25;
+        const pct = Math.min(100, Math.round((mins / targetMins) * 100));
+        const isMe = u.id === appState.activeUserId;
+        const initial = (u.name || 'U').trim().charAt(0).toUpperCase();
+
+        return `
+          <div class="p-5 rounded-2xl border ${isMe ? 'border-blue-400 bg-blue-50/40' : 'border-slate-200 bg-slate-50/50'} space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-2xl ${u.avatarBg || 'bg-blue-700'} text-white font-extrabold text-base flex items-center justify-center shadow-2xs shrink-0">
+                  ${initial}
+                </div>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-slate-900 truncate flex items-center gap-1.5">
+                    <span>${escapeHtml(u.name)}</span>
+                    ${isMe ? '<span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-700 text-white">目前</span>' : ''}
+                  </div>
+                  <div class="text-xs text-slate-500 truncate">${escapeHtml(u.email || u.role || '家人')}</div>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-xl font-extrabold text-slate-900">${mins}<span class="text-xs font-bold text-slate-500">分</span> ${remSecs}<span class="text-xs font-bold text-slate-500">秒</span></div>
+                <div class="text-[11px] font-semibold text-emerald-700">連續 ${u.streakDays || 1} 天</div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-semibold">
+                <span class="text-slate-600">今日 25 分鐘目標</span>
+                <span class="${pct >= 100 ? 'text-emerald-700 font-bold' : 'text-blue-700'}">${pct >= 100 ? '🎉 已達標！' : pct + '%'}</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
+                <div class="h-full rounded-full ${pct >= 100 ? 'bg-emerald-500' : 'bg-blue-600'} transition-all duration-500" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. 25-MINUTE POMODORO TIMER & AUTOMATIC DAILY TIME TRACKER
+    // -----------------------------------------------------------------------
+    const POMODORO_TOTAL_SECONDS = 25 * 60;
+    let pomodoroRemaining = POMODORO_TOTAL_SECONDS;
+    let pomodoroRunning = false;
+    let currentSessionSeconds = 0;
+
+    function formatClock(totalSecs) {
+      const safe = Math.max(0, Math.floor(totalSecs));
+      const m = String(Math.floor(safe / 60)).padStart(2, '0');
+      const s = String(safe % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updatePomodoroDisplay() {
+      const text = formatClock(pomodoroRemaining);
+      document.getElementById('pomodoroDisplay').textContent = text;
+      document.getElementById('headerTimerDisplay').textContent = text;
+
+      const badge = document.getElementById('pomodoroStatusBadge');
+      const btnText = document.getElementById('pomodoroBtnText');
+      const btnIcon = document.getElementById('pomodoroBtnIcon');
+      const ring = document.getElementById('timerRing');
+
+      if (pomodoroRunning) {
+        badge.textContent = '專注學習中';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+        btnText.textContent = '暫停計時';
+        btnIcon.textContent = '⏸';
+        ring.classList.add('timer-active-ring', 'border-emerald-300');
+        ring.classList.remove('border-blue-100');
+      } else {
+        badge.textContent = pomodoroRemaining < POMODORO_TOTAL_SECONDS ? '已暫停' : '待機中';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600';
+        btnText.textContent = pomodoroRemaining < POMODORO_TOTAL_SECONDS ? '繼續 25 分鐘' : '開始 25 分鐘';
+        btnIcon.textContent = '▶';
+        ring.classList.remove('timer-active-ring', 'border-emerald-300');
+        ring.classList.add('border-blue-100');
+      }
+
+      const sMins = Math.floor(currentSessionSeconds / 60);
+      const sSecs = currentSessionSeconds % 60;
+      document.getElementById('liveSessionSecLabel').textContent = `本次已學：${sMins} 分 ${sSecs} 秒`;
+    }
+
+    function togglePomodoro() {
+      pomodoroRunning = !pomodoroRunning;
+      updatePomodoroDisplay();
+      if (pomodoroRunning) {
+        showToast('25 分鐘學習計時已開始，加油！', '⏱️');
+      }
+    }
+
+    function resetPomodoro() {
+      pomodoroRunning = false;
+      pomodoroRemaining = POMODORO_TOTAL_SECONDS;
+      updatePomodoroDisplay();
+      showToast('計時器已重設為 25:00', '🔄');
+    }
+
+    function addStudySecondsToActiveUser(secondsToAdd) {
+      if (secondsToAdd <= 0) return;
+      const user = getActiveUser();
+      const today = getTodayKey();
+      user.dailySeconds[today] = (user.dailySeconds[today] || 0) + secondsToAdd;
+      currentSessionSeconds += secondsToAdd;
+      saveState();
+      renderFamilyLeaderboard();
+      updatePomodoroDisplay();
+    }
+
+    function logQuickFiveMinutes() {
+      addStudySecondsToActiveUser(5 * 60);
+      const user = getActiveUser();
+      showToast(`已為 ${user.name} 加上 5 分鐘今日學習時間！`, '🎉');
+    }
+
+    // Main 1-second tick: tracks active time when page is visible (and counts down 25m timer when running)
+    setInterval(() => {
+      if (document.hidden) return;
+      addStudySecondsToActiveUser(1);
+
+      if (pomodoroRunning) {
+        if (pomodoroRemaining > 0) {
+          pomodoroRemaining -= 1;
+          updatePomodoroDisplay();
+        } else {
+          pomodoroRunning = false;
+          updatePomodoroDisplay();
+          const user = getActiveUser();
+          showToast(`恭喜 ${user.name} 完成一輪 25 分鐘英語學習！`, '🏆');
+          speakText('Well done! You have completed your twenty-five minute study session.', appState.teacherGender);
+        }
+      }
+    }, 1000);
+
+    // -----------------------------------------------------------------------
+    // 6. FLASHCARDS LOGIC
+    // -----------------------------------------------------------------------
+    const CARD_CATEGORIES = ['全部', 'NHS & GP', '超市與購物', '鄰居與日常', 'B1/B2 考試進階'];
+    let selectedCardCategory = '全部';
+    let filteredCards = [...FLASHCARDS];
+    let currentCardIndex = 0;
+    let isCardFlipped = false;
+
+    function getCurrentCard() {
+      if (filteredCards.length === 0) return FLASHCARDS[0];
+      if (currentCardIndex >= filteredCards.length) currentCardIndex = 0;
+      return filteredCards[currentCardIndex];
+    }
+
+    function renderFlashcardCategories() {
+      const container = document.getElementById('flashcardCategories');
+      container.innerHTML = CARD_CATEGORIES.map(cat => {
+        const active = cat === selectedCardCategory;
+        return `
+          <button
+            onclick="selectCardCategory('${cat}')"
+            class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition ${
+              active
+                ? 'bg-blue-700 text-white shadow-xs'
+                : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200'
+            }"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCardCategory(cat) {
+      selectedCardCategory = cat;
+      filteredCards = cat === '全部'
+        ? [...FLASHCARDS]
+        : FLASHCARDS.filter(c => c.category === cat);
+      currentCardIndex = 0;
+      isCardFlipped = false;
+      renderFlashcardCategories();
+      renderCurrentFlashcard();
+    }
+
+    function renderCurrentFlashcard() {
+      const card = getCurrentCard();
+      const masteredSet = new Set(appState.masteredCardIds || []);
+      const isMastered = masteredSet.has(card.id);
+
+      document.getElementById('masteredCountLabel').textContent = masteredSet.size;
+      document.getElementById('totalCardsLabel').textContent = FLASHCARDS.length;
+      document.getElementById('cardIndexLabel').textContent = `第 ${currentCardIndex + 1} / ${filteredCards.length} 張`;
+      document.getElementById('cardCategoryBadge').textContent = card.category;
+      document.getElementById('cardLevelTag').textContent = card.level;
+
+      document.getElementById('cardWord').textContent = card.word;
+      document.getElementById('cardIpa').textContent = card.ipa;
+      document.getElementById('cardMeaningZh').textContent = card.meaningZh;
+      document.getElementById('cardExampleEn').textContent = `"${card.exampleEn}"`;
+      document.getElementById('cardExampleZh').textContent = `「${card.exampleZh}」`;
+      document.getElementById('cardTip').textContent = `💡 學習小提示：${card.tip}`;
+      document.getElementById('cardBackWord').textContent = card.word;
+
+      const badge = document.getElementById('cardMasteredBadge');
+      badge.classList.toggle('hidden', !isMastered);
+
+      const masterBtn = document.getElementById('toggleMasteredBtn');
+      if (isMastered) {
+        masterBtn.textContent = '✓ 已熟記（取消）';
+        masterBtn.className = 'py-3 px-4 rounded-2xl bg-slate-200 hover:bg-slate-300 font-bold text-sm text-slate-800 shadow-2xs transition';
+      } else {
+        masterBtn.textContent = '✓ 標記已熟記';
+        masterBtn.className = 'py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 font-bold text-sm text-white shadow-2xs transition';
+      }
+
+      document.getElementById('flashcardInner').classList.toggle('is-flipped', isCardFlipped);
+    }
+
+    function flipCurrentCard() {
+      isCardFlipped = !isCardFlipped;
+      document.getElementById('flashcardInner').classList.toggle('is-flipped', isCardFlipped);
+    }
+
+    function nextCard() {
+      if (filteredCards.length === 0) return;
+      currentCardIndex = (currentCardIndex + 1) % filteredCards.length;
+      isCardFlipped = false;
+      renderCurrentFlashcard();
+    }
+
+    function prevCard() {
+      if (filteredCards.length === 0) return;
+      currentCardIndex = (currentCardIndex - 1 + filteredCards.length) % filteredCards.length;
+      isCardFlipped = false;
+      renderCurrentFlashcard();
+    }
+
+    function shuffleCards() {
+      for (let i = filteredCards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [filteredCards[i], filteredCards[j]] = [filteredCards[j], filteredCards[i]];
+      }
+      currentCardIndex = 0;
+      isCardFlipped = false;
+      renderCurrentFlashcard();
+      showToast('單字卡已重新洗牌', '🔀');
+    }
+
+    function toggleCurrentMastered() {
+      const card = getCurrentCard();
+      const set = new Set(appState.masteredCardIds || []);
+      if (set.has(card.id)) {
+        set.delete(card.id);
+        showToast('已取消「已熟記」標記', '📌');
+      } else {
+        set.add(card.id);
+        showToast(`已將「${card.word}」標記為熟記！`, '🌟');
+      }
+      appState.masteredCardIds = Array.from(set);
+      saveState();
+      renderCurrentFlashcard();
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. STEP-BY-STEP GRAMMAR FROM SCRATCH LOGIC
+    // -----------------------------------------------------------------------
+    let activeGrammarId = GRAMMAR_LESSONS[0].id;
+    let grammarInlineAnswered = {};
+
+    function renderGrammarSection() {
+      const completedSet = new Set(appState.completedGrammarIds || []);
+      document.getElementById('grammarCompletedCount').textContent = completedSet.size;
+      document.getElementById('grammarTotalCount').textContent = GRAMMAR_LESSONS.length;
+
+      // Step selector buttons
+      const tabsEl = document.getElementById('grammarStepTabs');
+      tabsEl.innerHTML = GRAMMAR_LESSONS.map((lesson, idx) => {
+        const active = lesson.id === activeGrammarId;
+        const done = completedSet.has(lesson.id);
+        return `
+          <button
+            onclick="selectGrammarLesson('${lesson.id}')"
+            class="p-3.5 rounded-2xl border text-left transition ${
+              active
+                ? 'bg-indigo-700 text-white border-indigo-700 shadow-sm'
+                : 'bg-white hover:bg-indigo-50/60 text-slate-800 border-slate-200'
+            }"
+          >
+            <div class="flex items-center justify-between text-[11px] font-bold ${active ? 'text-indigo-200' : 'text-indigo-700'}">
+              <span>${lesson.stepLabel}</span>
+              <span>${done ? '✓' : (idx + 1)}</span>
+            </div>
+            <div class="font-bold text-xs sm:text-sm mt-1 line-clamp-2">${escapeHtml(lesson.title)}</div>
+          </button>
+        `;
+      }).join('');
+
+      const lesson = GRAMMAR_LESSONS.find(g => g.id === activeGrammarId) || GRAMMAR_LESSONS[0];
+      const qc = lesson.quickCheck;
+      const chosenIdx = grammarInlineAnswered[lesson.id];
+
+      document.getElementById('grammarLessonDetail').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+          <div>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">${lesson.levelTag}</span>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">${escapeHtml(lesson.title)}</h3>
+          </div>
+          <button
+            onclick="speakText('${escapeJs(lesson.rules[0].example)}')"
+            class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm transition"
+          >
+            🔊 聽示範句發音
+          </button>
+        </div>
+
+        <p class="text-sm sm:text-base text-slate-700 leading-relaxed">${escapeHtml(lesson.summary)}</p>
+
+        <!-- Structure Rules -->
+        <div class="space-y-3">
+          <h4 class="text-sm font-extrabold text-slate-900">📌 句型公式與生活例子</h4>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            ${lesson.rules.map(r => `
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="text-xs font-extrabold text-indigo-700">${escapeHtml(r.formula)}</div>
+                <div class="text-sm font-bold text-slate-900">"${escapeHtml(r.example)}"</div>
+                <div class="text-xs text-slate-600">${escapeHtml(r.zh)}</div>
+                <button
+                  onclick="speakText('${escapeJs(r.example)}')"
+                  class="text-xs font-bold text-blue-700 hover:underline pt-1"
+                >
+                  🔊 朗讀這句
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Common Mistake Box -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-rose-50/80 border border-rose-200 space-y-2">
+          <div class="text-xs font-extrabold text-rose-800 uppercase tracking-wider">⚠️ 華人常見文法地雷</div>
+          <div class="text-sm text-rose-900 line-through">錯誤寫法：${escapeHtml(lesson.commonMistake.wrong)}</div>
+          <div class="text-sm font-bold text-emerald-800">正確寫法：${escapeHtml(lesson.commonMistake.right)}</div>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${escapeHtml(lesson.commonMistake.explain)}</p>
+        </div>
+
+        <!-- Quick Practice Check -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-indigo-50/50 border border-indigo-200 space-y-3">
+          <div class="font-bold text-sm sm:text-base text-slate-900">${escapeHtml(qc.question)}</div>
+          <div class="flex flex-wrap gap-2.5">
+            ${qc.options.map((opt, idx) => {
+              let cls = 'bg-white hover:bg-indigo-100 text-slate-800 border-slate-300';
+              if (chosenIdx !== undefined) {
+                if (idx === qc.answerIndex) {
+                  cls = 'bg-emerald-600 text-white border-emerald-600';
+                } else if (idx === chosenIdx) {
+                  cls = 'bg-rose-600 text-white border-rose-600';
+                }
+              }
+              return `
+                <button
+                  onclick="answerGrammarCheck('${lesson.id}', ${idx})"
+                  class="px-4 py-2.5 rounded-xl border font-bold text-xs sm:text-sm transition ${cls}"
+                >
+                  ${escapeHtml(opt)}
+                </button>
+              `;
+            }).join('')}
+          </div>
+          ${
+            chosenIdx !== undefined
+              ? `<p class="text-xs sm:text-sm font-semibold ${chosenIdx === qc.answerIndex ? 'text-emerald-800' : 'text-rose-800'} pt-1">${escapeHtml(qc.feedback)}</p>`
+              : ''
+          }
+        </div>
+      `;
+    }
+
+    function selectGrammarLesson(id) {
+      activeGrammarId = id;
+      renderGrammarSection();
+    }
+
+    function answerGrammarCheck(lessonId, optionIdx) {
+      const lesson = GRAMMAR_LESSONS.find(g => g.id === lessonId);
+      if (!lesson) return;
+      grammarInlineAnswered[lessonId] = optionIdx;
+      if (optionIdx === lesson.quickCheck.answerIndex) {
+        const set = new Set(appState.completedGrammarIds || []);
+        set.add(lessonId);
+        appState.completedGrammarIds = Array.from(set);
+        saveState();
+        showToast('文法小測驗答對，已記錄完成！', '📐');
+      }
+      renderGrammarSection();
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. UK DAILY SCENARIOS & BNO ILR B1 -> B2 LOGIC
+    // -----------------------------------------------------------------------
+    let selectedScenarioCategory = '全部';
+
+    function switchScenarioSubtab(mode) {
+      const dailyPanel = document.getElementById('scenarioDailyPanel');
+      const bnoPanel = document.getElementById('scenarioBnoPanel');
+      const dailyBtn = document.getElementById('subtabScenariosBtn');
+      const bnoBtn = document.getElementById('subtabBnoBtn');
+
+      if (mode === 'daily') {
+        dailyPanel.classList.remove('hidden');
+        bnoPanel.classList.add('hidden');
+        dailyBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-900 shadow-2xs transition';
+        bnoBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+      } else {
+        dailyPanel.classList.add('hidden');
+        bnoPanel.classList.remove('hidden');
+        bnoBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-900 shadow-2xs transition';
+        dailyBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+      }
+    }
+
+    function renderScenariosSection() {
+      const cats = ['全部', ...UK_SCENARIOS.map(s => s.category)];
+      document.getElementById('scenarioFilterChips').innerHTML = cats.map(c => {
+        const active = c === selectedScenarioCategory;
+        return `
+          <button
+            onclick="selectScenarioCategory('${c}')"
+            class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition ${
+              active
+                ? 'bg-blue-700 text-white shadow-xs'
+                : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200'
+            }"
+          >
+            ${c}
+          </button>
+        `;
+      }).join('');
+
+      const list = selectedScenarioCategory === '全部'
+        ? UK_SCENARIOS
+        : UK_SCENARIOS.filter(s => s.category === selectedScenarioCategory);
+
+      document.getElementById('scenarioCardsGrid').innerHTML = list.map(sc => `
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-teal-50 text-teal-800">${escapeHtml(sc.category)}</span>
+            <h3 class="text-lg font-extrabold text-slate-900">${escapeHtml(sc.title)}</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${escapeHtml(sc.situationZh)}</p>
+          </div>
+
+          <div class="space-y-3 pt-2 border-t border-slate-100">
+            ${sc.phrases.map(p => `
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <div class="flex items-start justify-between gap-2">
+                  <p class="text-sm font-bold text-slate-900 leading-snug">"${escapeHtml(p.en)}"</p>
+                  <button
+                    onclick="speakText('${escapeJs(p.en)}')"
+                    class="px-2.5 py-1 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shrink-0 transition"
+                  >
+                    🇬🇧 聽
+                  </button>
+                </div>
+                <p class="text-xs text-slate-600">${escapeHtml(p.zh)}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      // Render B1 -> B2 prompts
+      document.getElementById('bnoPromptsList').innerHTML = BNO_SPEAKING_PROMPTS.map(item => `
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${item.level.includes('B2') ? 'bg-rose-100 text-rose-800' : 'bg-blue-100 text-blue-800'}">${item.level}</span>
+            <button
+              onclick="speakText('${escapeJs(item.promptEn)}')"
+              class="text-xs font-bold text-blue-700 hover:underline"
+            >
+              🔊 朗讀題目
+            </button>
+          </div>
+          <p class="text-sm font-bold text-slate-900">"${escapeHtml(item.promptEn)}"</p>
+          <p class="text-xs text-slate-600">${escapeHtml(item.promptZh)}</p>
+          <div class="p-3 rounded-xl bg-white border border-slate-200/80 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-emerald-700">參考示範句</span>
+              <button onclick="speakText('${escapeJs(item.sampleEn)}')" class="text-[11px] font-bold text-emerald-700 hover:underline">🔊 聽示範</button>
+            </div>
+            <p class="text-xs text-slate-700 italic">"${escapeHtml(item.sampleEn)}"</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectScenarioCategory(cat) {
+      selectedScenarioCategory = cat;
+      renderScenariosSection();
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. BRITISH ENGLISH AI TUTOR (MALE/FEMALE + GRAMMAR/PHRASING FEEDBACK)
+    // -----------------------------------------------------------------------
+    function setTeacherGender(gender) {
+      appState.teacherGender = gender;
+      saveState();
+
+      const maleBtn = document.getElementById('teacherMaleBtn');
+      const femaleBtn = document.getElementById('teacherFemaleBtn');
+
+      if (gender === 'male') {
+        maleBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-blue-700 text-white shadow-xs';
+        femaleBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-700 hover:bg-white';
+      } else {
+        femaleBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-rose-600 text-white shadow-xs';
+        maleBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-700 hover:bg-white';
+      }
+
+      const teacherName = gender === 'male' ? 'Oliver' : 'Charlotte';
+      const greeting = gender === 'male'
+        ? "Hi there! Oliver here. Let's practise some natural British English together. Tell me what you'd like to talk about!"
+        : "Hello! Charlotte here. Lovely to chat with you! Feel free to share your thoughts or ask me how to say something the British way.";
+
+      appState.chatHistory.push({
+        sender: 'tutor',
+        teacherName,
+        gender,
+        text: greeting,
+        correction: null
+      });
+      saveState();
+      renderChatMessages();
+      if (document.getElementById('autoSpeakTutorCheckbox').checked) {
+        speakText(greeting, gender);
+      }
+    }
+
+    function setTutorTopic(topic) {
+      appState.tutorTopic = topic;
+      saveState();
+
+      const topicLabels = {
+        general: '自由聊天',
+        nhs: '看 NHS 醫生',
+        shopping: '超市與購物',
+        neighbour: '鄰居閒聊',
+        b1b2: 'B1/B2 問答練習'
+      };
+
+      const promptsByTopic = {
+        general: 'Let’s do a free chat! How was your morning, and what are you hoping to do today?',
+        nhs: 'Imagine you’re calling a GP surgery because you haven’t felt well for two days. How would you start the conversation?',
+        shopping: 'Suppose you’re at a UK supermarket or clothes shop and need help finding something or checking a price. What would you say?',
+        neighbour: 'Imagine bumping into a friendly neighbour by your front gate. How do you greet them and start a chat?',
+        b1b2: 'Here’s a B1/B2 speaking question: What is one thing you like about living in the UK, and why? Try giving two reasons!'
+      };
+
+      const teacherName = appState.teacherGender === 'male' ? 'Oliver' : 'Charlotte';
+      const msg = promptsByTopic[topic] || promptsByTopic.general;
+      appState.chatHistory.push({
+        sender: 'tutor',
+        teacherName,
+        gender: appState.teacherGender,
+        text: msg,
+        correction: null
+      });
+      saveState();
+      renderChatMessages();
+      showToast(`已切換外師主題：${topicLabels[topic] || '自由聊天'}`, '🗣️');
+      if (document.getElementById('autoSpeakTutorCheckbox').checked) {
+        speakText(msg, appState.teacherGender);
+      }
+    }
+
+    function useStarterPhrase(phrase) {
+      const input = document.getElementById('tutorInput');
+      input.value = phrase;
+      input.focus();
+    }
+
+    function analyzeAndReplyBritishTutor(userText) {
+      const clean = userText.trim();
+      const lower = clean.toLowerCase();
+      const gender = appState.teacherGender || 'male';
+      const teacherName = gender === 'male' ? 'Oliver' : 'Charlotte';
+
+      let correctedSentence = null;
+      let explanationZh = '';
+
+      // Rule-based & helpful British English phrasing feedback
+      if (/\bi go to\b.*\b(yesterday|last week|ago)\b/i.test(clean) || /\b(yesterday|last week)\b.*\bi go\b/i.test(clean)) {
+        correctedSentence = clean.replace(/\bi go\b/gi, 'I went');
+        explanationZh = '時間在過去（如 yesterday / last week），動詞 go 要改成過去式 went。';
+      } else if (/\bi have a\b.*\b(for \d+ days|since)\b/i.test(clean)) {
+        correctedSentence = clean.replace(/\bi have a\b/gi, 'I’ve had a');
+        explanationZh = '表達「從過去持續到現在的狀態（搭配 for + 一段時間）」時，用現在完成式 I’ve had 會更自然。';
+      } else if (/\bi want\b/i.test(clean)) {
+        correctedSentence = clean.replace(/\bi want\b/gi, 'I’d like');
+        explanationZh = '在英國日常對話或點餐/詢問時，用「I’d like（I would like）」比直接說「I want」更有禮貌、更道地。';
+      } else if (/\bi very\b/i.test(clean)) {
+        correctedSentence = clean.replace(/\bi very\b/gi, 'I’m very');
+        explanationZh = '形容詞前面需要加上 be 動詞（I’m very...），這樣文法才完整。';
+      } else if (/\bhe don't\b|\bshe don't\b|\bit don't\b/i.test(clean)) {
+        correctedSentence = clean
+          .replace(/\bhe don't\b/gi, 'he doesn’t')
+          .replace(/\bshe don't\b/gi, 'she doesn’t')
+          .replace(/\bit don't\b/gi, 'it doesn’t');
+        explanationZh = 'He / She / It 第三人稱單數否定要用 doesn’t。';
+      } else if (/\bapartment\b/i.test(clean)) {
+        correctedSentence = clean.replace(/\bapartment\b/gi, 'flat');
+        explanationZh = '美式英文常說 apartment，在英國日常生活更常聽到「flat」。';
+      } else if (/\btrash\b|\bgarbage\b/i.test(clean)) {
+        correctedSentence = clean.replace(/\b(trash|garbage)\b/gi, 'rubbish / bin');
+        explanationZh = '在英國生活常說「rubbish」或「bin」（倒垃圾日是 bin day）。';
+      } else if (clean.split(/\s+/).length <= 4 && !/[.?!]$/.test(clean)) {
+        correctedSentence = clean.charAt(0).toUpperCase() + clean.slice(1) + '.';
+        explanationZh = '句子意思清楚！若在 B1/B2 口說中多補一句原因（例如 because...），表達會更完整。';
+      }
+
+      // Conversational British reply based on keywords & topic
+      let reply = '';
+      if (/gp|doctor|sick|headache|cough|pain|nhs|medicine/i.test(lower)) {
+        reply = `I’m sorry to hear you haven’t been feeling well. In the UK, it helps to mention how long the symptoms have lasted and whether you need a routine GP appointment or urgent advice. How are you feeling right now?`;
+      } else if (/shop|supermarket|buy|price|cost|milk|bread|store/i.test(lower)) {
+        reply = `Shopping in the UK can have its own little quirks, like self-checkouts and loyalty cards! Were you looking for a specific item or asking about prices today?`;
+      } else if (/neighbour|neighbor|weather|rain|sunny|cold|street|live/i.test(lower)) {
+        reply = `Chatting about the weather and settling into the neighbourhood is a great way to connect with people here. Have your neighbours been friendly so far?`;
+      } else if (/b1|b2|exam|test|visa|ilr|grammar/i.test(lower)) {
+        reply = `You’re making steady progress! For B1 and B2 speaking, focus on giving clear reasons and examples—even short, simple sentences that answer the question directly are much better than rushing.`;
+      } else {
+        const pool = [
+          `That makes sense! Tell me a little more about that—what happened next?`,
+          `Nice one! How would you explain that to a friend in the UK in one or two sentences?`,
+          `Great effort! Keep going—every sentence you practise helps your listening and speaking grow.`
+        ];
+        reply = pool[clean.length % pool.length];
+      }
+
+      return {
+        sender: 'tutor',
+        teacherName,
+        gender,
+        text: reply,
+        correction: correctedSentence
+          ? {
+              original: clean,
+              better: correctedSentence,
+              noteZh: explanationZh
+            }
+          : null
+      };
+    }
+
+    function handleTutorSubmit(event) {
+      event.preventDefault();
+      const input = document.getElementById('tutorInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const user = getActiveUser();
+      appState.chatHistory.push({
+        sender: 'user',
+        userName: user.name,
+        text
+      });
+
+      const tutorMsg = analyzeAndReplyBritishTutor(text);
+      appState.chatHistory.push(tutorMsg);
+      saveState();
+
+      input.value = '';
+      renderChatMessages();
+
+      if (document.getElementById('autoSpeakTutorCheckbox').checked) {
+        speakText(tutorMsg.text, tutorMsg.gender);
+      }
+    }
+
+    function renderChatMessages() {
+      const container = document.getElementById('chatMessagesContainer');
+      container.innerHTML = appState.chatHistory.map(msg => {
+        if (msg.sender === 'user') {
+          return `
+            <div class="flex justify-end">
+              <div class="max-w-[85%] sm:max-w-[72%] bg-blue-700 text-white rounded-3xl rounded-br-md px-4 py-3 shadow-xs space-y-1">
+                <div class="text-[11px] font-bold text-blue-200">${escapeHtml(msg.userName || '你')}</div>
+                <div class="text-sm leading-relaxed">${escapeHtml(msg.text)}</div>
+              </div>
+            </div>
+          `;
+        }
+
+        const badgeColor = msg.gender === 'female' ? 'bg-rose-100 text-rose-800' : 'bg-blue-100 text-blue-800';
+        const avatarEmoji = msg.gender === 'female' ? '👩🏼' : '👨🏻';
+        return `
+          <div class="flex justify-start">
+            <div class="max-w-[90%] sm:max-w-[78%] bg-white border border-slate-200 rounded-3xl rounded-bl-md p-4 shadow-2xs space-y-2.5">
+              <div class="flex items-center justify-between gap-3">
+                <span class="inline-flex items-center gap-1.5 text-xs font-extrabold px-2.5 py-0.5 rounded-full ${badgeColor}">
+                  <span>${avatarEmoji}</span> ${escapeHtml(msg.teacherName || 'Oliver')} (UK)
+                </span>
+                <button
+                  onclick="speakText('${escapeJs(msg.text)}', '${msg.gender || 'male'}')"
+                  class="text-xs font-bold text-blue-700 hover:underline"
+                >
+                  🔊 聽回覆
+                </button>
+              </div>
+              <p class="text-sm text-slate-800 leading-relaxed">${escapeHtml(msg.text)}</p>
+              ${
+                msg.correction
+                  ? `
+                    <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 space-y-1">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-amber-900">✨ 更地道的英式說法建議</span>
+                        <button
+                          onclick="speakText('${escapeJs(msg.correction.better)}', '${msg.gender || 'male'}')"
+                          class="text-[11px] font-bold text-amber-900 underline"
+                        >
+                          🔊 聽正確句
+                        </button>
+                      </div>
+                      <div class="text-xs sm:text-sm font-bold text-emerald-800">"${escapeHtml(msg.correction.better)}"</div>
+                      <div class="text-xs text-slate-700">${escapeHtml(msg.correction.noteZh)}</div>
+                    </div>
+                  `
+                  : ''
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    // Web Speech Recognition (Microphone input)
+    let recognitionInstance = null;
+    let isRecordingMic = false;
+
+    function toggleVoiceInput() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('此瀏覽器不支援麥克風語音辨識，請直接在輸入框打字練習。', 'ℹ️');
+        return;
+      }
+
+      if (isRecordingMic && recognitionInstance) {
+        recognitionInstance.stop();
+        return;
+      }
+
+      try {
+        recognitionInstance = new SpeechRec();
+        recognitionInstance.lang = 'en-GB';
+        recognitionInstance.interimResults = false;
+        recognitionInstance.maxAlternatives = 1;
+
+        isRecordingMic = true;
+        updateMicButtonUI(true);
+        showToast('請用英文說話（英式/一般英文皆可）...', '🎤');
+
+        recognitionInstance.onresult = (event) => {
+          const transcript = event.results[0]?.[0]?.transcript || '';
+          const input = document.getElementById('tutorInput');
+          input.value = transcript;
+          input.focus();
+        };
+
+        recognitionInstance.onerror = () => {
+          showToast('未能辨識語音，請檢查麥克風權限或改用打字。', 'ℹ️');
+        };
+
+        recognitionInstance.onend = () => {
+          isRecordingMic = false;
+          updateMicButtonUI(false);
+        };
+
+        recognitionInstance.start();
+      } catch (e) {
+        isRecordingMic = false;
+        updateMicButtonUI(false);
+        showToast('無法啟動麥克風，請改用文字輸入。', 'ℹ️');
+      }
+    }
+
+    function updateMicButtonUI(recording) {
+      const btn = document.getElementById('micRecordBtn');
+      const icon = document.getElementById('micIcon');
+      const label = document.getElementById('micLabel');
+      if (recording) {
+        btn.className = 'px-3.5 py-3 rounded-2xl bg-rose-600 text-white font-bold text-sm transition shrink-0 flex items-center gap-1.5 animate-pulse';
+        icon.textContent = '⏹';
+        if (label) label.textContent = '停止';
+      } else {
+        btn.className = 'px-3.5 py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-sm transition shrink-0 flex items-center gap-1.5';
+        icon.textContent = '🎤';
+        if (label) label.textContent = '說話';
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 10. INTERACTIVE MULTIPLE-CHOICE QUIZ & SCOREBOARD
+    // -----------------------------------------------------------------------
+    let currentQuizIndex = 0;
+    let currentQuizScore = 0;
+    let currentQuizAnswered = false;
+
+    function renderQuizQuestion() {
+      const q = QUIZ_QUESTIONS[currentQuizIndex];
+      document.getElementById('quizProgressLabel').textContent = `${currentQuizIndex + 1} / ${QUIZ_QUESTIONS.length}`;
+      document.getElementById('quizSessionScore').textContent = `${currentQuizScore}`;
+
+      const area = document.getElementById('quizQuestionArea');
+      area.innerHTML = `
+        <div class="space-y-2">
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">${escapeHtml(q.category)}</span>
+          <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">${escapeHtml(q.question)}</h3>
+        </div>
+        <div class="grid grid-cols-1 gap-2.5">
+          ${q.options.map((opt, idx) => `
+            <button
+              id="quizOptBtn_${idx}"
+              onclick="selectQuizOption(${idx})"
+              class="w-full text-left p-4 rounded-2xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 font-semibold text-sm text-slate-800 transition flex items-center justify-between gap-3"
+            >
+              <span><strong class="mr-2 text-blue-700">${String.fromCharCode(65 + idx)}.</strong>${escapeHtml(opt)}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+
+      const fb = document.getElementById('quizFeedbackBox');
+      fb.classList.add('hidden');
+      document.getElementById('nextQuizBtn').classList.add('hidden');
+      currentQuizAnswered = false;
+    }
+
+    function selectQuizOption(idx) {
+      if (currentQuizAnswered) return;
+      currentQuizAnswered = true;
+
+      const q = QUIZ_QUESTIONS[currentQuizIndex];
+      const isCorrect = idx === q.answerIndex;
+      const user = getActiveUser();
+
+      user.totalQuizAnswered = (user.totalQuizAnswered || 0) + 1;
+      if (isCorrect) {
+        currentQuizScore += 10;
+        user.totalQuizCorrect = (user.totalQuizCorrect || 0) + 1;
+      }
+      if (currentQuizScore > (user.bestQuizScore || 0)) {
+        user.bestQuizScore = currentQuizScore;
+      }
+      saveState();
+
+      // Style buttons
+      q.options.forEach((_, i) => {
+        const btn = document.getElementById(`quizOptBtn_${i}`);
+        if (!btn) return;
+        btn.disabled = true;
+        if (i === q.answerIndex) {
+          btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50 font-bold text-sm text-emerald-950 transition';
+        } else if (i === idx && !isCorrect) {
+          btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-rose-600 bg-rose-50 font-bold text-sm text-rose-950 transition';
+        } else {
+          btn.className = 'w-full text-left p-4 rounded-2xl border border-slate-200 bg-slate-50 text-slate-400 text-sm transition';
+        }
+      });
+
+      const fb = document.getElementById('quizFeedbackBox');
+      fb.classList.remove('hidden');
+      fb.className = `rounded-2xl p-4 border text-sm space-y-1 ${
+        isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-rose-50 border-rose-200 text-rose-950'
+      }`;
+      fb.innerHTML = `
+        <div class="font-extrabold">${isCorrect ? '🎉 答對了！+10 分' : '💡 差一點，看看解析：'}</div>
+        <p class="text-xs sm:text-sm leading-relaxed">${escapeHtml(q.explanation)}</p>
+      `;
+
+      document.getElementById('quizSessionScore').textContent = `${currentQuizScore}`;
+      const nextBtn = document.getElementById('nextQuizBtn');
+      nextBtn.classList.remove('hidden');
+      nextBtn.textContent = currentQuizIndex < QUIZ_QUESTIONS.length - 1 ? '下一題 →' : '查看完成結果';
+      renderScoreboard();
+    }
+
+    function nextQuizQuestion() {
+      if (currentQuizIndex < QUIZ_QUESTIONS.length - 1) {
+        currentQuizIndex += 1;
+        renderQuizQuestion();
+      } else {
+        const user = getActiveUser();
+        showToast(`${user.name} 本次測驗拿到 ${currentQuizScore} 分！`, '🏆');
+        restartQuiz();
+      }
+    }
+
+    function restartQuiz() {
+      currentQuizIndex = 0;
+      currentQuizScore = 0;
+      currentQuizAnswered = false;
+      renderQuizQuestion();
+    }
+
+    function renderScoreboard() {
+      const user = getActiveUser();
+      const answered = user.totalQuizAnswered || 0;
+      const correct = user.totalQuizCorrect || 0;
+      const acc = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+
+      document.getElementById('scoreboardBestScore').textContent = `${user.bestQuizScore || 0} 分`;
+      document.getElementById('scoreboardAccuracy').textContent = `${acc}%`;
+
+      const sortedUsers = Object.values(appState.users).sort((a, b) => (b.bestQuizScore || 0) - (a.bestQuizScore || 0));
+      document.getElementById('familyScoreboardList').innerHTML = sortedUsers.map((u, idx) => {
+        const uAns = u.totalQuizAnswered || 0;
+        const uCor = u.totalQuizCorrect || 0;
+        const uAcc = uAns > 0 ? Math.round((uCor / uAns) * 100) : 0;
+        return `
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 h-6 rounded-full bg-slate-200 text-slate-800 text-xs font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(u.name)}</div>
+                <div class="text-[11px] text-slate-500">答對率 ${uAcc}%（${uCor}/${uAns}）</div>
+              </div>
+            </div>
+            <div class="text-sm font-extrabold text-blue-800 shrink-0">${u.bestQuizScore || 0} 分</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -----------------------------------------------------------------------
+    // 11. SAFE HTML ESCAPING & BOOTSTRAP
+    // -----------------------------------------------------------------------
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJs(str) {
+      return String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/\n/g, ' ');
+    }
+
+    function initApp() {
+      const now = new Date();
+      document.getElementById('currentDateLabel').textContent = now.toLocaleDateString('zh-Hant', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        weekday: 'short'
+      });
+
+      // Restore teacher toggle button state
+      if (appState.teacherGender === 'female') {
+        document.getElementById('teacherFemaleBtn').className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-rose-600 text-white shadow-xs';
+        document.getElementById('teacherMaleBtn').className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-700 hover:bg-white';
+      }
+
+      renderAllUserUI();
+      updatePomodoroDisplay();
+      renderFlashcardCategories();
+      renderCurrentFlashcard();
+      renderGrammarSection();
+      renderScenariosSection();
+      renderChatMessages();
+      renderQuizQuestion();
+      switchTab('focus');
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
